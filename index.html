@@ -67,7 +67,7 @@
      data-text="signin_with"
      data-shape="rectangular">
 </div>
-  <button id="start" onclick="startScanner()">
+ <button id="start" onclick="startScanner()" disabled>
     Activar cámara
   </button>
 
@@ -78,9 +78,15 @@
   </div>
 
   <script>
-    function handleCredentialResponse(response) {
+   let googleIdToken = null;
+const API_URL = "https://script.google.com/macros/s/AKfycbwhsSzcH0-SliIYh0Q1SH4mmn9UNoXCTkU22T3rxtfzUAJ_CH_R1NRXqQnxBXiBUvw8fQ/exec";
+function handleCredentialResponse(response) {
+  googleIdToken = response.credential;
+
   document.getElementById("result").textContent =
-    "Respuesta de Google recibida correctamente";
+    "Sesión recibida correctamente";
+
+  document.getElementById("start").disabled = false;
 }
     async function startScanner() {
       const scanner = new Html5Qrcode("reader");
@@ -96,10 +102,33 @@
             fps: 10,
             qrbox: { width: 230, height: 230 }
           },
-          function(decodedText) {
-            result.textContent =
-              "Código detectado: " + decodedText;
-          }
+          async function(decodedText) {
+  scanner.pause(true);
+  result.textContent = "Validando entrada...";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain"
+      },
+      body: JSON.stringify({
+        ticketId: decodedText,
+        idToken: googleIdToken
+      })
+    });
+
+    const data = await response.json();
+
+    result.textContent = data.message +
+      (data.name ? " - " + data.name : "");
+
+  } catch (error) {
+    result.textContent = "Error de conexión";
+  } finally {
+    setTimeout(() => scanner.resume(), 4000);
+  }
+}
         );
 
         button.style.display = "none";
