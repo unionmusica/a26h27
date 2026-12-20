@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>adiós 2026 &amp; hola 2027</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-top: 30px;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 450px;
+      margin: 25px auto;
+      overflow: hidden;
+      border-radius: 15px;
+    }
+
+    button {
+      background: white;
+      color: black;
+      border: none;
+      padding: 16px 25px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #result {
+      padding: 20px;
+      margin: 20px auto;
+      background: #222;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>adiós 2026 &amp; hola 2027</h1>
+  <p>Control de acceso | UNIÓN MÚSICA</p>
+
+  <button id="start" onclick="startScanner()">
+    Activar cámara
+  </button>
+
+  <div id="reader"></div>
+
+  <div id="result">
+    Esperando código QR...
+  </div>
+
+  <script>
+    async function startScanner() {
+      const scanner = new Html5Qrcode("reader");
+      const button = document.getElementById("start");
+      const result = document.getElementById("result");
+
+      button.disabled = true;
+
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 230, height: 230 }
+          },
+          function(decodedText) {
+            result.textContent =
+              "Código detectado: " + decodedText;
+          }
+        );
+
+        button.style.display = "none";
+
+      } catch (error) {
+        result.textContent = "Error: " + error;
+        button.disabled = false;
+      }
+    }
+  </script>
+
+</body>
+</html>
