@@ -6,7 +6,7 @@
   <title>adiós 2026 &amp; hola 2027</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
+<script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -54,7 +54,19 @@
 
   <h1>adiós 2026 &amp; hola 2027</h1>
   <p>Control de acceso | UNIÓN MÚSICA</p>
+<div id="g_id_onload"
+     data-client_id="711460279199-3rd3g9s7eqh54bk7nqv4brfldloir9vr.apps.googleusercontent.com"
+     data-callback="handleCredentialResponse"
+     data-auto_prompt="false">
+</div>
 
+<div class="g_id_signin"
+     data-type="standard"
+     data-size="large"
+     data-theme="outline"
+     data-text="signin_with"
+     data-shape="rectangular">
+</div>
   <button id="start" onclick="startScanner()">
     Activar cámara
   </button>
@@ -66,6 +78,10 @@
   </div>
 
   <script>
+    function handleCredentialResponse(response) {
+  document.getElementById("result").textContent =
+    "Respuesta de Google recibida correctamente";
+}
     async function startScanner() {
       const scanner = new Html5Qrcode("reader");
       const button = document.getElementById("start");
