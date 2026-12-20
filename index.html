@@ -47,6 +47,27 @@
       border-radius: 12px;
       overflow-wrap: anywhere;
     }
+    #result.success {
+  background: #14532d;
+  color: #ffffff;
+}
+
+#result.used {
+  background: #92400e;
+  color: #ffffff;
+}
+
+#result.invalid,
+#result.unauthorized,
+#result.error {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+#result.loading {
+  background: #1e3a8a;
+  color: #ffffff;
+}
   </style>
 </head>
 
@@ -104,6 +125,7 @@ function handleCredentialResponse(response) {
           },
           async function(decodedText) {
   scanner.pause(true);
+            result.className = "loading";
   result.textContent = "Validando entrada...";
 
   try {
@@ -119,11 +141,12 @@ function handleCredentialResponse(response) {
     });
 
     const data = await response.json();
-
+result.className = data.status;
     result.textContent = data.message +
       (data.name ? " - " + data.name : "");
 
   } catch (error) {
+    result.className = "error";
     result.textContent = "Error de conexión";
   } finally {
     setTimeout(() => scanner.resume(), 4000);
